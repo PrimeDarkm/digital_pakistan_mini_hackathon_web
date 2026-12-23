@@ -1,0 +1,19 @@
+# Do not write people's names, phone numbers or emails here.
+
+team_name: Traitors
+problem: 6
+principle: Discipline, duty and public service
+live_url:
+
+# Only list features that work. Aim for 4 to 7.
+features:
+  - Report a local problem with a photo, area, category and urgency
+  - Track each issue as Open, In progress or Resolved, and upvote the important ones
+  - Map of Lahore with a pin for every reported issue
+  - Dashboard with live totals, recent activity and reports by category
+  - Volunteer for community events and see how many people are still needed
+  - Share and upvote suggestions for the community
+  - Full English and Urdu versions, with right-to-left layout for Urdu
+
+# Tools you used and what for, or "none"
+ai_tools: "Claude, Antigravity IDE, ChatGPT and Gemini, for planning, design, code and testing"

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Volunteer | NAGRIK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="community.css">
+</head>
+<body class="nk nk-home">
+<div class="nk-hero">
+  <header id="nk-nav"></header>
+  <div class="nk-top">
+    <div><h1 data-t="volTitle"></h1><p data-t="volBody"></p></div>
+    <dl class="nk-totals">
+      <div><dt data-t="sJoined"></dt><dd id="total-joined"></dd></div>
+      <div><dt data-t="sNeeded"></dt><dd id="total-needed"></dd></div>
+      <div><dt data-t="sEvents"></dt><dd id="total-events"></dd></div>
+    </dl>
+  </div>
+</div>
+<main class="nk-wrap">
+  <div class="nk-filters" id="filters"></div>
+  <section class="nk-events" id="events"></section>
+</main>
+
+<footer class="nk-foot"><div class="nk-wrap"><p data-t="values"></p></div></footer>
+
+<dialog class="nk-dialog" id="dialog" aria-labelledby="dialog-title">
+  <form class="nk-form" id="apply" novalidate>
+    <h2 id="dialog-title"></h2>
+    <p class="nk-note" data-t="dummy"></p>
+    <div class="nk-field"><label for="fullName" data-t="fullName"></label><input id="fullName" name="fullName" maxlength="60" autocomplete="off"><span class="nk-err" id="fullName-err"></span></div>
+    <div class="nk-field"><label for="cnic" data-t="cnic"></label><input id="cnic" name="cnic" dir="ltr" value="35202-0000000-0" autocomplete="off"><span class="nk-err" id="cnic-err"></span></div>
+    <div class="nk-field"><label for="phone" data-t="phone"></label><input id="phone" name="phone" type="tel" dir="ltr" value="0300-0000000" autocomplete="off"><span class="nk-err" id="phone-err"></span></div>
+    <div class="nk-field"><label for="address" data-t="address"></label><input id="address" name="address" maxlength="120" autocomplete="off"><span class="nk-err" id="address-err"></span></div>
+    <button class="nk-btn" data-t="submit"></button>
+    <button class="nk-btn nk-alt" id="cancel" type="button" data-t="cancel"></button>
+  </form>
+</dialog>
+
+<script src="data.js"></script>
+<script src="community.js"></script>
+<script>
+const $ = id => document.getElementById(id), { el, t } = NK;
+let current = null; // id of the event being applied for
+let chosen = '';    // area picked in the filter, '' means all areas
+
+function card(ev) {
+  const mine = NK.load('nagrik_joined', []).includes(ev.id);
+  const left = Math.max(0, ev.required - ev.joined);
+  const fill = el('i');
+  fill.style.width = Math.min(100, ev.joined / ev.required * 100) + '%';
+  const button = el('button', { type: 'button', className: 'nk-btn', disabled: mine || !left, textContent: mine ? t('applied') : left ? t('apply') : t('full'), onclick: () => openForm(ev) });
+  return el('article', { className: 'nk-panel nk-event' + (mine ? ' nk-mine' : '') },
+    el('div', { className: 'nk-event-head' },
+      el('div', { className: 'nk-day' }, el('b', { textContent: NK.datePart(ev.date, { day: 'numeric' }) }), NK.datePart(ev.date, { month: 'short' })),
+      el('div', {}, el('h2', { textContent: NK.pick(ev.title) }),
+        el('p', { className: 'nk-muted', textContent: NK.word(ev.area) + ' · ' + NK.datePart(ev.date, { weekday: 'long' }) }))),
+    el('p', { textContent: NK.pick(ev.about) }),
+    el('div', { className: 'nk-count' },
+      el('strong', { textContent: t('joined', { a: ev.joined, b: ev.required }) }),
+      el('span', { className: 'nk-muted', textContent: left ? t('left', { n: left }) : t('full') })),
+    el('div', { className: 'nk-bar', ariaHidden: 'true' }, fill), button);
+}
+function render() {
+  const events = NagrikData.getEvents();
+  $('total-joined').textContent = events.reduce((sum, e) => sum + e.joined, 0);
+  $('total-needed').textContent = events.reduce((sum, e) => sum + Math.max(0, e.required - e.joined), 0);
+  $('total-events').textContent = events.length;
+  NK.chips($('filters'), [...new Set(events.map(e => e.area))], chosen, 'all', a => { chosen = a; render(); });
+  $('events').replaceChildren(...events.filter(e => !chosen || e.area === chosen).map(card));
+}
+
+function openForm(ev) {
+  current = ev.id;
+  $('apply').reset();
+  NK.clearErrors($('apply'));
+  $('fullName').value = NK.load('nagrik_user')?.name || '';
+  $('dialog-title').textContent = t('applyFor', { n: NK.pick(ev.title) });
+  $('dialog').showModal();
+}
+$('cancel').onclick = () => $('dialog').close();
+
+$('apply').onsubmit = e => {
+  e.preventDefault();
+  // Only all-zero dummy numbers pass, so nobody can enter a real CNIC or phone number.
+  const ok = NK.validate(e.target, {
+    fullName: () => '', address: () => '',
+    cnic: v => v === '35202-0000000-0' ? '' : 'eCnic',
+    phone: v => v === '0300-0000000' ? '' : 'ePhone'
+  });
+  if (!ok) return;
+  $('dialog').close();
+  const mine = NK.load('nagrik_joined', []);
+  if (!mine.includes(current)) {
+    const ev = NagrikData.joinEvent(current);
+    if (!ev || !NK.save('nagrik_joined', [...mine, ev.id])) NK.toast(t('eSave'));
+    else {
+      // only the name is kept, for the admin page
+      NK.save('nagrik_applications', [{ eventId: ev.id, name: e.target.elements.fullName.value.trim(), createdAt: Date.now() }, ...NK.load('nagrik_applications', [])]);
+      NK.toast(t('thanks', { n: NK.pick(ev.title) }));
+    }
+  }
+  render();
+};
+NK.start(render);
+</script>
+</body>
+</html>
