@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Issues | NAGRIK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="community.css">
+</head>
+<body class="nk nk-home">
+<div class="nk-hero">
+  <header id="nk-nav"></header>
+  <div class="nk-top">
+    <div><h1 data-t="tixTitle"></h1><p data-t="tixBody"></p></div>
+    <div class="nk-actions"><button class="nk-btn" id="report" type="button" data-t="report"></button></div>
+  </div>
+</div>
+
+<main class="nk-wrap nk-issues">
+  <div class="nk-row">
+    <div class="nk-filters" id="filters"></div>
+    <div class="nk-selects"><select id="by-category"></select><select id="by-area"></select></div>
+  </div>
+  <div class="nk-list" id="list"></div>
+</main>
+
+<dialog class="nk-dialog" id="dialog" aria-labelledby="dialog-title">
+  <form class="nk-form" id="form" novalidate>
+    <h2 id="dialog-title" data-t="report"></h2>
+    <div class="nk-field"><label for="title" data-t="title"></label><input id="title" name="title" maxlength="80" autocomplete="off"><span class="nk-err" id="title-err"></span></div>
+    <div class="nk-pair">
+      <div class="nk-field"><label for="category" data-t="category"></label><select id="category" name="category"></select><span class="nk-err" id="category-err"></span></div>
+      <div class="nk-field"><label for="urgency" data-t="urgency"></label><select id="urgency" name="urgency"></select><span class="nk-err" id="urgency-err"></span></div>
+      <div class="nk-field"><label for="area" data-t="area"></label><select id="area" name="area"></select><span class="nk-err" id="area-err"></span></div>
+      <div class="nk-field"><label for="address" data-t="street"></label><input id="address" name="address" maxlength="120" autocomplete="off"><span class="nk-err" id="address-err"></span></div>
+    </div>
+    <div class="nk-field"><label for="description" data-t="describe"></label><textarea id="description" name="description" maxlength="500"></textarea><span class="nk-err" id="description-err"></span></div>
+    <div class="nk-field"><label for="photo" data-t="photo"></label><input id="photo" type="file" accept="image/*"><span class="nk-err" id="photo-err"></span></div>
+    <img class="nk-photo" id="preview" alt="" hidden>
+    <button class="nk-btn" id="send" data-t="send"></button>
+    <button class="nk-btn nk-alt" id="cancel" type="button" data-t="cancel"></button>
+  </form>
+</dialog>
+
+<footer class="nk-foot"><div class="nk-wrap"><p data-t="values"></p></div></footer>
+
+<script src="data.js"></script>
+<script src="community.js"></script>
+<script>
+const $ = id => document.getElementById(id), { el, t } = NK;
+const filter = { status: '', category: '', area: '' }; // '' means show all
+const NEXT = { 'Open': 'toProgress', 'In Progress': 'toResolved', 'Resolved': 'toOpen' };
+let photo = ''; // the chosen picture, shrunk and turned into text so localStorage can hold it
+
+/* ---------- The list ---------- */
+function act(change, id, button) {
+  if (!change(id)) NK.toast(t('eSave'));
+  render();
+  document.querySelector(`#${id} [data-act="${button}"]`)?.focus({ preventScroll: true });
+}
+function card(x) {
+  const title = NK.pick(x.title);
+  const vote = el('button', { type: 'button', className: 'nk-vote', onclick: () => act(NagrikData.voteTicket, x.id, 'vote') }, el('span', { textContent: '▲' }), el('span', { textContent: x.upvotes }));
+  vote.dataset.act = 'vote';
+  vote.setAttribute('aria-pressed', String(x.voted));
+  vote.setAttribute('aria-label', `${t('upvote')}: ${title} (${x.upvotes})`);
+  const next = el('button', { type: 'button', className: 'nk-btn nk-alt', textContent: t(NEXT[x.status]), onclick: () => act(NagrikData.nextTicketStatus, x.id, 'next') });
+  next.dataset.act = 'next';
+  const body = el('div', {},
+    el('div', { className: 'nk-row' }, el('h2', { textContent: title, dir: 'auto' }), NK.statusBadge(x.status)),
+    el('p', { textContent: NK.pick(x.description), dir: 'auto' }));
+  if (String(x.image).startsWith('data:image/')) body.append(el('img', { className: 'nk-photo', src: x.image, alt: t('photoOf', { n: title }) }));
+  const place = [NK.pick(x.address), NK.word(x.area)].filter(Boolean).join(NK.isUrdu() ? '، ' : ', ');
+  body.append(
+    el('p', { className: 'nk-muted', textContent: [x.id, place, NK.date(x.createdAt)].join(' · ') }),
+    el('div', { className: 'nk-tags' }, el('span', { className: 'nk-tag', textContent: NK.word(x.category) }),
+      el('span', { className: 'nk-tag' + (x.urgency === 'High' ? ' nk-high' : ''), textContent: t('urgencyIs', { n: NK.word(x.urgency) }) })),
+    el('div', { className: 'nk-tags' }, next, el('a', { className: 'nk-link', href: 'map.html#' + x.id, textContent: t('onMap') })));
+  return el('article', { className: 'nk-panel nk-idea', id: x.id, tabIndex: -1 }, vote, body);
+}
+function render() {
+  NK.chips($('filters'), NagrikData.STATUSES, filter.status, 'allStatus', s => { filter.status = s; render(); });
+  NK.fillSelect($('by-category'), Object.keys(NagrikData.CATEGORIES), 'allCategories');
+  NK.fillSelect($('by-area'), Object.keys(NagrikData.AREAS), 'all');
+  $('by-category').value = filter.category; $('by-area').value = filter.area;
+  $('by-category').setAttribute('aria-label', t('category')); $('by-area').setAttribute('aria-label', t('area'));
+  const shown = NagrikData.getTickets().filter(x => ['status', 'category', 'area'].every(k => !filter[k] || x[k] === filter[k])).sort((a, b) => b.createdAt - a.createdAt);
+  $('list').replaceChildren(...(shown.length ? shown.map(card) : [el('p', { className: 'nk-muted', textContent: t('none') })]));
+  // the form's own drop-downs
+  NK.fillSelect($('category'), Object.keys(NagrikData.CATEGORIES), 'chooseCategory');
+  NK.fillSelect($('urgency'), ['Low', 'Medium', 'High'], 'chooseUrgency');
+  NK.fillAreas($('area'));
+}
+$('by-category').onchange = e => { filter.category = e.target.value; render(); };
+$('by-area').onchange = e => { filter.area = e.target.value; render(); };
+
+/* ---------- The report form ---------- */
+function setPhoto(data) { photo = data; $('preview').hidden = !data; if (data) $('preview').src = data; else $('preview').removeAttribute('src'); }
+function openForm() { $('form').reset(); setPhoto(''); $('send').disabled = false; NK.clearErrors($('form')); $('dialog').showModal(); }
+$('report').onclick = openForm;
+$('cancel').onclick = () => $('dialog').close();
+
+$('photo').onchange = e => {
+  const file = e.target.files[0], err = $('photo-err');
+  setPhoto(''); err.textContent = ''; err.dataset.code = '';
+  if (!file) return;
+  $('send').disabled = true; // wait until the photo is ready
+  const url = URL.createObjectURL(file), pic = new Image();
+  const done = () => { URL.revokeObjectURL(url); if (e.target.files[0] === file) $('send').disabled = false; };
+  pic.onload = () => {
+    if (e.target.files[0] === file) {
+      const scale = Math.min(1, 700 / Math.max(pic.width, pic.height)), c = document.createElement('canvas');
+      c.width = Math.max(1, pic.width * scale); c.height = Math.max(1, pic.height * scale);
+      const g = c.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); // see-through PNGs would turn black
+      g.drawImage(pic, 0, 0, c.width, c.height);
+      setPhoto(c.toDataURL('image/jpeg', 0.7));
+    }
+    done();
+  };
+  pic.onerror = () => { done(); e.target.value = ''; $('send').disabled = false; err.dataset.code = 'ePhoto'; err.textContent = t('ePhoto'); };
+  pic.src = url;
+};
+
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const names = ['title', 'category', 'urgency', 'area', 'address', 'description'];
+  if (!NK.validate(e.target, Object.fromEntries(names.map(n => [n, () => ''])))) return;
+  const data = Object.fromEntries(names.map(n => [n, e.target.elements[n].value.trim()]));
+  const ticket = NagrikData.addTicket({ ...data, image: photo });
+  if (!ticket) { NK.toast(t(photo ? 'eFull' : 'eSave')); return; }
+  $('dialog').close();
+  filter.status = filter.category = filter.area = ''; // so the new report is visible
+  render();
+  NK.toast(t('sent', { n: ticket.id }));
+};
+
+/* ---------- Links from other pages: tickets.html#new and tickets.html#NG-1001 ---------- */
+function followLink() {
+  const id = location.hash.slice(1);
+  if (id === 'new') { history.replaceState(null, '', location.pathname); openForm(); return; }
+  const target = id ? document.getElementById(id) : null;
+  if (target && target.matches('.nk-idea')) { target.scrollIntoView({ block: 'center' }); target.focus({ preventScroll: true }); }
+}
+NK.start(render);
+followLink();
+window.addEventListener('hashchange', followLink);
+</script>
+</body>
+</html>
