@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome | NAGRIK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="community.css">
+</head>
+<body class="nk nk-home">
+<div class="nk-hero">
+  <header id="nk-nav"></header>
+  <div class="nk-pitch">
+    <h1 data-t="heroTitle"></h1>
+    <p data-t="heroBody"></p>
+    <div class="nk-actions">
+      <a class="nk-btn" id="cta" href="#join"></a>
+      <button class="nk-btn nk-alt" type="button" data-judge data-t="judge"></button>
+    </div>
+  </div>
+  <!-- A picture of the dashboard, not the real one, so screen readers skip it -->
+  <div class="nk-preview" aria-hidden="true">
+    <div class="nk-side">
+      <span><svg class="nk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span style="display:contents" data-t="dashboard"></span></span>
+      <span><svg class="nk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"/></svg><span style="display:contents" data-t="tickets"></span></span>
+      <span><svg class="nk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.5 7-11a7 7 0 0 0-14 0c0 4.500 7 11 7 11zM12 12.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z"/></svg><span style="display:contents" data-t="map"></span></span>
+      <span><svg class="nk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6M18 14.500c2.200.8 3.500 2.700 3.500 5.500"/></svg><span style="display:contents" data-t="volunteer"></span></span>
+      <span><svg class="nk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M8.500 15C6.800 13.800 6 12 6 10a6 6 0 0 1 12 0c0 2-.8 3.800-2.500 5z"/></svg><span style="display:contents" data-t="suggestions"></span></span>
+    </div>
+    <div class="nk-screen">
+      <b data-t="recent"></b>
+      <div id="recent"></div>
+    </div>
+  </div>
+</div>
+
+<main class="nk-wrap nk-join">
+  <section class="nk-stack">
+    <svg class="nk-scene" viewBox="0 0 560 250" aria-hidden="true">
+      <rect width="560" height="250" fill="#cfe3da"/>
+      <path d="M0 95h70V60h65v35h55V40h80v55h60V70h75v25h60V50h65v45h30v95H0z" fill="#a9cbbd"/>
+      <path d="M0 175h560v75H0z" fill="#33433c"/><path d="M0 170h560v10H0z" fill="#e9efec"/>
+      <path d="M20 215h50m40 0h50m40 0h50m130 0h50m40 0h50" stroke="#fff" stroke-width="5"/>
+      <ellipse cx="310" cy="214" rx="38" ry="10" fill="#17231e"/>
+      <path d="M190 172V72q0-14 14-14h24" fill="none" stroke="#073d2e" stroke-width="6"/><path d="M222 54h26v9h-26z" fill="#073d2e"/>
+      <path d="M62 135h38l-5 36H67z" fill="#0b5a43"/><path d="M57 128h48v8H57z" fill="#073d2e"/><circle cx="116" cy="164" r="8" fill="#55645d"/>
+      <path d="M440 172v-26h26" fill="none" stroke="#55645d" stroke-width="9"/><path d="M468 154q10 14 0 18-10-4 0-18z" fill="#2f7fc1"/>
+      <g stroke="#fff" stroke-width="3">
+        <path d="M81 118c-26-30-18-50 0-50s26 20 0 50z" fill="#2e8b57"/>
+        <path d="M235 46c-24-26-17-42 0-42s24 16 0 42z" fill="#f2b134"/>
+        <path d="M310 200c-26-30-18-50 0-50s26 20 0 50z" fill="#c8372d"/>
+        <path d="M456 134c-26-30-18-50 0-50s26 20 0 50z" fill="#2f7fc1"/>
+      </g>
+    </svg>
+    <h2 data-t="waysTitle"></h2>
+    <div class="nk-ways">
+      <a href="tickets.html"><svg class="nk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"/></svg><span><strong data-t="way1"></strong><span class="nk-muted" data-t="way1b"></span></span></a>
+      <a href="map.html"><svg class="nk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.5 7-11a7 7 0 0 0-14 0c0 4.500 7 11 7 11zM12 12.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z"/></svg><span><strong data-t="way2"></strong><span class="nk-muted" data-t="way2b"></span></span></a>
+      <a href="volunteer.html"><svg class="nk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6M18 14.500c2.200.8 3.500 2.700 3.500 5.500"/></svg><span><strong data-t="way3"></strong><span class="nk-muted" data-t="way3b"></span></span></a>
+    </div>
+  </section>
+
+  <section class="nk-panel nk-stack" id="join">
+    <div id="returning" class="nk-stack" hidden>
+      <h2 id="hello"></h2>
+      <a class="nk-btn" href="dashboard.html" data-t="open"></a>
+      <button class="nk-btn nk-alt" id="other" type="button" data-t="other"></button>
+    </div>
+    <div id="new" class="nk-stack">
+      <h2 data-t="signup"></h2>
+      <p class="nk-muted" data-t="signupNote"></p>
+      <form class="nk-form" id="signup" novalidate>
+        <div class="nk-field"><label for="name" data-t="name"></label><input id="name" name="name" autocomplete="name" maxlength="60"><span class="nk-err" id="name-err"></span></div>
+        <div class="nk-field"><label for="email" data-t="email"></label><input id="email" name="email" type="email" dir="ltr" autocomplete="email" placeholder="name@example.com"><span class="nk-err" id="email-err"></span></div>
+        <div class="nk-field"><label for="area" data-t="area"></label><select id="area" name="area"></select><span class="nk-err" id="area-err"></span></div>
+        <button class="nk-btn" data-t="create"></button>
+      </form>
+      <button class="nk-btn nk-alt" type="button" data-judge data-t="judge"></button>
+    </div>
+  </section>
+</main>
+
+<footer class="nk-foot"><div class="nk-wrap"><p data-t="values"></p><p><a href="admin.html" data-t="admin" style="color:inherit"></a></p></div></footer>
+
+<dialog class="nk-dialog" id="language" aria-labelledby="lang-title">
+  <h2 id="lang-title">Choose your language</h2>
+  <p class="nk-urdu" lang="ur" dir="rtl">اپنی زبان منتخب کریں</p>
+  <div class="nk-choices">
+    <button class="nk-btn" type="button" data-lang="en">English</button>
+    <button class="nk-btn nk-urdu" type="button" data-lang="ur" lang="ur">اردو</button>
+  </div>
+</dialog>
+
+<script src="data.js"></script>
+<script src="community.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+
+function render() {
+  const user = NK.load('nagrik_user');
+  $('returning').hidden = !user;
+  $('new').hidden = !!user;
+  if (user) $('hello').textContent = NK.t('back', { n: user.guest ? NK.t('judgeName') : user.name });
+  $('cta').textContent = NK.t(user ? 'open' : 'signupCta');
+  $('cta').href = user ? 'dashboard.html' : '#join';
+  $('recent').replaceChildren(...NagrikData.getTickets().sort((a, b) => b.createdAt - a.createdAt).slice(0, 3).map(x => NK.el('div', { className: 'nk-line' },
+    NK.el('strong', { textContent: NK.pick(x.title) }), NK.el('span', { className: 'nk-muted', textContent: NK.word(x.area) }),
+    NK.statusBadge(x.status), NK.el('span', { className: 'nk-muted', textContent: NK.ago(x.createdAt) }))));
+  NK.fillAreas($('area'));
+}
+NK.start(render);
+
+// Language popup: only on the first visit
+const popup = $('language');
+if (!NK.savedLang()) popup.showModal();
+popup.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { NK.setLang(b.dataset.lang); popup.close(); });
+popup.oncancel = () => NK.setLang('en'); // Escape key means English
+
+function enter(user) { if (NK.save('nagrik_user', user)) location.href = 'dashboard.html'; }
+
+$('signup').onsubmit = e => {
+  e.preventDefault();
+  const f = e.target.elements;
+  const ok = NK.validate(e.target, { name: () => '', email: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : 'eEmail', area: () => '' });
+  if (ok) enter({ name: f.name.value.trim(), email: f.email.value.trim(), area: f.area.value, guest: false });
+};
+document.querySelectorAll('[data-judge]').forEach(b => b.onclick = () => enter({ name: 'Judge', email: '', area: 'Model Town', guest: true }));
+$('other').onclick = () => { localStorage.removeItem('nagrik_user'); render(); $('name').focus(); };
+</script>
+</body>
+</html>
